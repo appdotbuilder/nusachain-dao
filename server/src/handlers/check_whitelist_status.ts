@@ -1,15 +1,23 @@
 
+import { db } from '../db';
+import { whitelistedAddressesTable } from '../db/schema';
+import { eq } from 'drizzle-orm';
 import { type CheckWhitelistInput, type WhitelistedAddress } from '../schema';
 
 export const checkWhitelistStatus = async (input: CheckWhitelistInput): Promise<WhitelistedAddress | null> => {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is checking if a wallet address is whitelisted for IDO/airdrop.
-    // Should return the whitelist record if found, null otherwise.
-    return Promise.resolve({
-        id: 0, // Placeholder ID
-        wallet_address: input.wallet_address,
-        is_whitelisted: false, // Placeholder status
-        notes: null,
-        created_at: new Date()
-    } as WhitelistedAddress);
+  try {
+    const result = await db.select()
+      .from(whitelistedAddressesTable)
+      .where(eq(whitelistedAddressesTable.wallet_address, input.wallet_address))
+      .execute();
+
+    if (result.length === 0) {
+      return null;
+    }
+
+    return result[0];
+  } catch (error) {
+    console.error('Whitelist status check failed:', error);
+    throw error;
+  }
 };
